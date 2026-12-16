@@ -1,0 +1,21 @@
+.impOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.impOption{display:flex;align-items:center;flex-direction:column;gap:10px;font-size:14px;padding:19px 1px;border-radius:18px;border:1px solid #1111;background:#fff;box-shadow:0 3px 10px #00000004}
+.impOption:first-child{background:#1a1a1c;color:white}
+.impOption:first-child:hover{background:#333}
+.dropHint{font-size:14px;color:#5c5c60;line-height:1.65}
+.importHelp{display:grid;gap:4px}.importHelp small{font-size:13px}
+details summary{cursor:pointer;color:#505055;font-size:14px}
+details p,.rawText{margin-top:8px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}
+#scanView{max-width:100%;margin:auto;border:1px solid var(--line);border-radius:12px}
+#recognition{width:100%;accent-color:#111;height:10px}
+.choicegrid{display:flex;flex-wrap:wrap;gap:7px;max-height:36vh;max-height:36dvh;overflow:auto;padding:2px 0;align-content:flex-start}
+.wordPick{padding:9px 12px;font:15px Arial,sans-serif;background:white;border:1px solid #0002;border-radius:15px;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:40px;gap:6px}
+.wordPick[aria-pressed=true]{background:#202022;color:white}
+#turns[hidden]{display:none}
+#paste{min-height:112px}
+#modal:has(.impOptions) .stack{gap:13px}
+#modal:has(.choicegrid) .stack{gap:12px}
+@media(max-width:360px){.impOption{font-size:13px;padding:14px 1px}.impOptions{gap:5px}.wordPick{font-size:14px}}
+
+
+.weakPick{border-style:dashed;border-color:#86868c}.choicegrid~.flex{flex-wrap:wrap}#modal:has(.choicegrid) .flex{flex-wrap:wrap;gap:6px}#modal:has(.choicegrid) .chip{padding:8px 10px}
