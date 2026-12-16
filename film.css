@@ -1,0 +1,19 @@
+.filmcard{display:flex;width:100%;justify-content:flex-start;margin-top:22px;gap:24px;text-align:left;overflow:hidden;white-space:normal;padding:12px 25px 12px 12px}
+.filmcard canvas{width:208px;border-radius:17px;filter:saturate(.83)}
+.filmCopy{display:grid;flex:1;gap:5px;font-size:14px;color:#626269}
+.filmCopy small{font-size:12px;letter-spacing:1px}.filmCopy b{font-size:21px;color:#171719}
+.watch{display:flex;align-items:center;gap:7px;background:#171719;color:white;border-radius:40px;padding:11px 23px}
+.theater{max-width:850px;margin:0 auto}.filmhead{margin:0 0 15px;font-size:18px}.filmhead button{font-size:14px;min-height:40px}
+.projector{background:#15161b;border-radius:24px;overflow:hidden;color:#fff;box-shadow:0 18px 28px -18px #0005}
+.movieStage,.movieStage canvas{display:block;width:100%;aspect-ratio:16/9}.movieStage:active{transform:none}
+#filmText{text-align:center;font-size:clamp(17px,2.1vw,24px);padding:14px 15px 2px;line-height:1.35;min-height:90px}
+#filmText small{display:block;color:#dbdbe0;font-size:15px;padding-top:4px}
+#filmText em{font-style:normal;color:#ffda93}
+.filmBar{padding:0 22px 12px}#scrubFilm{width:100%;border:0;height:28px;accent-color:#fff;display:block;padding:0;margin:0;cursor:pointer;background:none}
+.filmTools{display:flex;align-items:center;gap:9px}.filmTools button{min-height:42px;font-size:14px;min-width:42px;border-radius:12px}.filmTools button:hover{background:#fff2}
+.filmTools .ft{font-size:23px}#moviePlay{font-size:15px}#filmClock{margin-right:auto;font-variant-numeric:tabular-nums;color:#dedee4}
+.roll:not([hidden]),.fTags:not([hidden]),#fPractice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:15px 0}.roll button,.fTag{padding:9px 14px;border-radius:100px;background:#ffffffae;font-size:14px}.roll button.active,.fTag.live{background:#171719;color:white}
+.filmPractice{padding:21px 24px;margin-top:18px}.filmPractice small{font-size:12px}.fTag{font-size:16px;background:#1717190a}#fPractice:empty{display:none}
+@media(max-width:650px){.filmcard{gap:12px;padding:10px;margin-top:15px}.filmcard canvas{width:30%;height:93px;object-fit:cover;object-position:43% center;border-radius:13px}.filmCopy b{font-size:16px}.filmCopy,.filmCopy small{font-size:11px}.watch{padding:9px}.watch span{display:none}.filmhead{font-size:16px}.projector{border-radius:18px}.filmBar{padding:0 10px 6px}.filmTools{gap:2px}.filmTools button{font-size:12px;min-width:38px}.filmTools .ft{font-size:19px}#filmClock{font-size:11px}#moviePlay{font-size:13px}#filmText{min-height:89px;padding:12px 10px 2px}#filmText small{font-size:13px}.roll{gap:6px}.roll button{font-size:12px;padding:8px 12px}.filmPractice{padding:15px}.filmPractice .btn{font-size:13px;padding:9px 14px}}
+@media(max-width:355px){.filmTools{gap:0}.filmTools button{min-width:34px}.filmBar{padding:0 6px 5px}#filmClock{font-size:10px}}
+@media(orientation:landscape) and (max-height:500px){main:has(.theater){padding-top:0}.filmhead{margin:0}.movieStage,.movieStage canvas{height:calc(100dvh - 168px);width:auto;margin:auto}#filmText{min-height:52px;padding:2px 10px;font-size:16px}#filmText small{font-size:12px}.filmBar{padding-bottom:2px}}

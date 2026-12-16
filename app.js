@@ -37,7 +37,10 @@ async function loadDict(){
  return await res.json();
  }));
  dict=Object.assign(Object.create(null),...parts);
- dictStatus=1;if(!running&&!convo&&!modal.open&&!$('search')?.matches(':focus'))render();
+ for(const [w,z] of Object.entries({free:'有空的',alarm:'闹钟',relief:'宽慰',reschedule:'重新安排，改期'})){
+  if(dict[w]&&!dict[w][0].includes(z))dict[w][0]+='；'+z;
+ }
+ dictStatus=1;if(!movie&&!running&&!convo&&!modal.open&&!$('search')?.matches(':focus'))render();
  if($('dic'))$('dic').textContent='已连接内置词典，可自动匹配中文和例句。';
  }catch{dictStatus=-1;if($('dic'))$('dic').textContent='词典载入失败，请使用新版浏览器或自带释义。'}
 }
@@ -84,7 +87,7 @@ function render(){
  const title=['今日复习','我的词库','复习计划','学习统计'][screen];
  const heading=space('<h1>'+title+'</h1>'+space(ic('calendar',17)+fmt(now,true),'date'),'between title');
  main.innerHTML=(notice?space(esc(notice),'box'):'')+heading+[home,library,calendar,stats][screen]();
- if(screen===0)draw();if(screen===1)fillList();
+ if(screen===0){draw();filmPoster()}if(screen===1)fillList();
 }
 function home(){
  const p=plan(db,now),n=p.tasks.length;
@@ -93,7 +96,7 @@ function home(){
  const split=space('<h2>任务分布</h2>'+btn('settings',ic('sliders',17)+'每日 '+db.limit+' 词','chip plain muted'),'between')+space(labels.map((l,i)=>btn('mode:'+i,space(ic(modeIcons[i],22),'disc')+space(l+'<small>'+modes[i]+'</small>','grow')+'<b>'+p.tasks.filter(t=>t.m===i).length+'</b>'+ic('next',16),'mode')).join(''),'modelist');
  const tips=(p.queued?space('<span>今天还有 '+p.queued+' 词顺延，其中 '+p.late+' 词已开始复习。</span>'+btn('go:2','查看安排','textbtn'),'between tip'):'')+(db.cards.some(c=>!c.z)?space('有 '+db.cards.filter(c=>!c.z).length+' 个词需要补充释义。'+btn('missing','去补充','textbtn'),'between tip'):'');
  const list=space(space('<h2>今日词单</h2>'+(db.demo?'<span class="tag">示例词库</span>':''),'flex')+btn('hide',ic(hide?'eye':'hide',17)+(hide?'显示释义':'隐藏释义'),'chip plain muted'),'between paneltop')+(n?p.tasks.slice(0,shown).map(t=>row(t.id,t.m)).join('')+(n>shown?btn('more','显示更多','more'):''):space(total?'今天的复习已经完成。':'导入词表或查看后续安排。','empty'));
- return space(space(hero,'hero glass')+space(split,'modes glass'),'topgrid')+talkCard()+tips+space(list,'panel glass')+space('<span>已完成 '+p.done+' / '+total+' 词</span>'+btn('science',ic('info',16)+'复习原理','plain chip muted'),'between tip');
+ return space(space(hero,'hero glass')+space(split,'modes glass'),'topgrid')+filmCard(p)+talkCard()+tips+space(list,'panel glass')+space('<span>已完成 '+p.done+' / '+total+' 词</span>'+btn('science',ic('info',16)+'复习原理','plain chip muted'),'between tip');
 }
 function row(id,m=-1){
  const c=db.cards[id],{p}=detail(c);
@@ -224,6 +227,7 @@ function science(){
  popup('为什么这样复习？',space('<h3>间隔复习</h3><p>'+link('https://onlinelibrary.wiley.com/doi/10.1111/lang.12479','Kim 与 Webb（2022）')+' 汇总二语学习研究，分散练习有益于记忆，等距和递增间隔的总体差异不显著。没有人人通用的最佳天数。</p><h3>主动提取</h3><p>'+link('https://pubmed.ncbi.nlm.nih.gov/18276894/','Karpicke 与 Roediger（2008）')+' 的词汇实验发现，答对后继续做回忆练习有助于延迟测验表现。因此先回想，再核对和自评。</p><h3>听懂和用出分开练</h3><p>'+link('https://doi.org/10.1080/15434303.2026.2761864','书面与听觉词汇对照研究')+' 表明两种测量有差异。'+link('https://doi.org/10.20806/katejournal.30.0_139','Yanagisawa（2016）')+' 的小样本实验提示，要能提取词形，需要专门练习输出。</p><h3>听完接话，再换个场景</h3><p>'+link('https://doi.org/10.1111/j.1467-9922.2010.00620.x','de Jong 与 Perfetti（2011）')+' 探讨重复口头表达与流利度。'+link('https://doi.org/10.1371/journal.pone.0179004','多语境词汇学习研究')+' 考察了在不同文本中接触新词的作用。开口练把这些思路转化为短对话，时长是建议值，尚未验证能自动迁移到真实交谈。先听、尝试回应，再对照，最后换场景说一次。未独立完成的词次日优先，独立完成后从 3 天开始延长，最长 60 天。只有今日情境任务计入每日计划，其他为自选加练。</p><h3>软件如何安排</h3><p>三项首次到期日依次错开一天。忘记后次日再到期，模糊缩短到上次间隔约 65%（1 至 5 天），熟练从 3 天起，按约 2.2 倍递增，最长 180 天。到期冲突时按逾期程度和遗忘情况选一项。间隔和每日上限是产品设定，未经独立效果验证。</p><h3>词典和语料</h3><p>'+link('https://github.com/skywind3000/ECDICT','ECDICT')+' 节选及修订（'+link('ECDICT-LICENSE.txt','MIT')+'）。英文及双语例句选自 '+link('https://tatoeba.org/en/downloads','Tatoeba')+' 与 '+link('https://www.manythings.org/anki/','ManyThings')+'，作者和许可见例句，挖空仅供练习。来源可能有误或对应其他词义，可在词库编辑。示例词库首条例句为原创。</p>','info'));
 }
 function go(i){
+ stopFilm();
  stopAudio();convo=null;
  window.speechSynthesis?.cancel();running=null;closePop();topbar.classList.remove('hidden');screen=i;shown=30;filter=0;query='';selDay=0;render();window.scrollTo(0,0);
 }
@@ -270,7 +274,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;shown=30;fillList()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='guess')reveal();else if(e.target.classList.contains('row'))e.target.click()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!running&&!convo&&!modal.open&&day()!==now)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!movie&&!running&&!convo&&!modal.open&&day()!==now)render()});
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){db=JSON.parse(e.newValue);go(0);notify('已载入另一窗口的进度')}});
 window.addEventListener('DOMContentLoaded',()=>{render();loadDict()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){
