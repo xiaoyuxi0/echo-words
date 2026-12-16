@@ -1,0 +1,28 @@
+# Echo 回声
+
+一款在手机和电脑浏览器上使用的英语复习工具。静态部署，无需 API 密钥或用户账号。
+
+## 使用
+
+- **导入单词** 支持手动粘贴、拍照、相册、粘贴截图、拖放文件，以及 TXT、CSV、TSV、XLSX 和 DOCX。表格的前四列依次为英文、中文、例句、例句翻译。Excel 读取首张工作表。英文印刷体识别结果需要核对。
+- **今日复习** 包含听音辨义、看词回忆、情境运用。每天默认最多 30 个计划词。到期冲突时会顺延。建议结合可用时间减少新增量。
+- **开口练** 提供约 1、3、5 分钟的练习，分别选取最多 1、3、5 个词。先听对方说话，不看目标词先回应，核对后换场景。也可在单词详情中指定词。两轮中任一轮需要提示，就不会计作独立完成。仅当天安排的情境任务计入日计划，其他是额外练习。
+- **设置** 可导出或恢复 JSON 备份。不同手机、浏览器、域名之间不会自动同步。恢复会覆盖该浏览器原有进度。备份包含个人信息，请自行保管。
+
+## 数据与局限
+
+图片由浏览器中的英文 Tesseract 识别，应用不上传图片、词表或录音。录音在当前页面中临时回放，进入下一题时释放。文本回复和自评进度保存在本机浏览器。发音使用系统 Web Speech API，部分系统语音依赖网络。录音要求支持 MediaRecorder、HTTPS 或 localhost 和麦克风授权。应用支持离线缓存，首次载入及首次识别需联网，缓存可被浏览器清除。
+
+口语训练采用预设双场景、类别模板、例句转述和个人经历表达。参考回应不是唯一答案，系统只检查输入中是否含目标词原形，不给语法、语音或交际能力打分。词典可能不完全匹配特定义项，请自行校对。练习原理和研究来源见应用内复习原理。实际效果因人而异。
+
+## 运行和发布
+
+使用静态 HTTP 服务提供本目录，例如 python -m http.server 8000 --bind 127.0.0.1 。浏览器访问 http://127.0.0.1:8000/ 。部署到 GitHub Pages 时选择 main 分支根目录。更新资源时同步修改 sw.js 的缓存版本和文件清单。请勿将个人备份或图片放入本目录。
+
+## 第三方资源
+
+- 中文词典、音标节选及部分修订来自 [ECDICT](https://github.com/skywind3000/ECDICT)，见 ECDICT-LICENSE.txt。
+- 例句选自 [Tatoeba](https://tatoeba.org/en/downloads) 和 [ManyThings](https://www.manythings.org/anki/)。句子编号、作者和 CC0 标识随例句存放。未标注 CC0 的语料按 [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) 提供，部分练习将目标词挖空，答案展示完整原句。
+- [Tesseract.js 6.0.1](https://github.com/naptha/tesseract.js) 和 [Tesseract.js Core 6.0.0](https://github.com/naptha/tesseract.js-core) 采用 Apache 2.0，见 APACHE-LICENSE.txt 及相应的 LICENSE.txt 文件。英文模型来自 [tesseract.js-data/eng 1.0.0](https://github.com/naptha/tessdata) 的 4.0.0_best_int，基于 [Tesseract 语言数据](https://github.com/tesseract-ocr/tessdata_fast)。
+- [fflate 0.8.2](https://github.com/101arrowz/fflate) 用于本地读取 Office 文档，见 FFLATE-LICENSE.txt。
+
