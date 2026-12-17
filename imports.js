@@ -14,11 +14,11 @@ function imports(){
  const types=btn('camera',ic('cam',25)+'拍照识词','impOption')+btn('photos',ic('photo',25)+'相册图片','impOption')+btn('pick',ic('doc',25)+'导入文件','impOption');
  popup('导入单词',space(types,'impOptions')+
  '<input id="cameraIn" class="hidden" type="file" accept="image/*" capture="environment"><input id="photoIn" class="hidden" type="file" multiple accept="image/*"><input id="file" class="hidden" type="file" multiple accept=".txt,.csv,.tsv,.xlsx,.docx,image/*">'+
- '<div class="dropHint">支持多张照片、截图、TXT、CSV、TSV、Excel (.xlsx) 和 Word (.docx)。也可拖放文件或粘贴截图。</div>'+
+ '<div class="dropHint">识别图片里的英文，或导入 TXT、CSV、TSV、Excel 和 Word。</div>'+
  space('<b>粘贴或输入</b>'+btn('extract','从段落提词','chip'),'between')+
  '<textarea rows="5" id="paste" aria-label="粘贴单词" placeholder="每行一个单词或短语，也可粘贴表格&#10;opportunity&#10;negotiate,协商&#10;take care of,照顾">'+esc(draft)+'</textarea>'+
- '<div class="importHelp"><small id="dic">'+(dictStatus===1?'本机自动匹配中文和例句。':dictStatus===-1?'词典未载入，请检查网络或自带释义。':'正在加载内置词典…')+'</small><small>图片在设备上识别，不会上传。首次使用需联网下载英文识别模型。</small>'+
- '<details><summary>文件格式和导入说明</summary><p>按英文、中文、英文例句、例句翻译的顺序分列。只有英文一列也可以。Excel 读取首张工作表，Word 读取段落和表格。每次最多 6 个文件，建议拍摄清晰、摆正的印刷体英文。</p></details></div>'+
+ '<div class="importHelp"><small id="dic">'+(dictStatus===1?'本机自动匹配中文和例句。':dictStatus===-1?'词典未载入，请检查网络或自带释义。':'正在加载内置词典…')+'</small><small>图片识别在本机完成，首次需联网。</small>'+
+ '<details><summary>文件格式和导入说明</summary><p>可以拖放文件或粘贴截图。表格按英文、中文、英文例句、例句翻译的顺序分列。只有英文一列也可以。Excel 读取首张工作表，Word 读取段落和表格。每次最多 6 个文件，建议拍摄清晰、摆正的印刷体英文。</p></details></div>'+
  (db.demo?'<small>首次确认导入会替换示例词和示例练习记录。</small>':'')+btn('preview','预览并检查','primary'));
  for(const id of ['cameraIn','photoIn','file'])$(id).onchange=e=>readImports(Array.from(e.target.files));
  $('paste').oninput=e=>draft=e.target.value;
@@ -217,7 +217,12 @@ modal.addEventListener('click',e=>{
  switch(key){
  case 'photos':$('photoIn').click();break;
  case 'camera':$('cameraIn').click();break;
- case 'extract':draft=$('paste').value;chooseWords(draft,false);break;
+ case 'extract':{
+  draft=$('paste').value;
+  const field=$('paste');
+  if(!dictStatus){el.disabled=true;el.textContent='正在匹配…';dictReady.then(()=>{if(field.isConnected){el.disabled=false;el.textContent='从段落提词';chooseWords(field.value,false)}})}
+  else chooseWords(draft,false);break;
+ }
  case 'stopScan':stopImport();imports();break;
  case 'toggleWord':picks[n].on=!picks[n].on;paintWords();break;
  case 'firstCol':for(const p of picks)p.on=p.first;paintWords();break;

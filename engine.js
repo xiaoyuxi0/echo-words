@@ -36,7 +36,10 @@ function plan(state,d){
  (c.last?active:waiting).push(task);
  });
  active.sort((a,b)=>b.priority-a.priority||a.c.last-b.c.last||a.id-b.id);
- const take=Math.min(active.length,room-Math.min(waiting.length,Math.floor(room/6)));
+ // Reserve new slots against the daily limit, even after a pause or a mode switch.
+ const began=state.cards.reduce((n,c)=>n+Number(c.last===d&&c.skill[0].n+c.skill[1].n+c.skill[2].n===1),0);
+ const reserved=Math.min(room,waiting.length,Math.max(0,Math.floor(state.limit/6)-began));
+ const take=Math.min(active.length,room-reserved);
  const tasks=active.slice(0,take).concat(waiting.slice(0,room-take));
  return {tasks,done,queued:active.length+waiting.length-tasks.length,newCount:waiting.length,late:active.length-take};
 }
@@ -60,30 +63,36 @@ function week(state,d){
  });
 }
 function parseRows(raw,existing,dict){
- const known=new Set(existing.map(c=>c.w.toLowerCase())),rows=[];let dup=0,invalid=0;
+ const known=new Set(existing.map(c=>c.w.toLowerCase().replace(/’/g,"'"))),rows=[];let dup=0,invalid=0;
  function push(parts){
  let [w,z='',ex='',cn='']=parts.map(x=>x.trim());
- w=w.replace(/^[\d.\-、)）\s]+/,'').replace(/\s+/g,' ').toLowerCase();
- if(!w||/^(word|english|单词|英文)$/i.test(w)&&/中文|释义|meaning|definition|translation/i.test(z))return;
+ w=w.replace(/[‘’]/g,"'").replace(/^[\d.\-、)）\s]+/,'').replace(/\s+/g,' ').toLowerCase();
+ if(!w||/^(word|english|单词|英文|单词拼写)$/i.test(w)&&/中文|释义|词义|含义|meaning|definition|translation/i.test(z))return;
  if(!/^[a-z][a-z'’ .-]{0,79}$/i.test(w)){invalid++;return}
  if(known.has(w)){dup++;return}
- known.add(w);
+
  const src=samples.find(x=>x[0]===w),entry=Object.hasOwn(dict,w)?dict[w]:null;
  const gloss=z||src?.[1]||entry?.[0]||'';
  if(gloss.length>400||ex.length>600||cn.length>600){invalid++;return}
- rows.push({w,z:gloss,ex,cn,matched:!!(ex||src||entry?.[2]?.length)});
+ known.add(w);rows.push({w,z:gloss,ex,cn,matched:!!(ex||src||entry?.[2]?.length)});
  }
  for(let l of raw.replace(/^\uFEFF/,'').split(/\r?\n/)){
  l=l.trim();if(!l)continue;
- if(l.includes('\t')){push(l.split('\t'));continue}
+ if(/^(?:(?:序号|no\.?|#)[\t,，])?(?:英文|单词|word|english)[\t,，](?:中文|释义|词义|含义|meaning|definition|translation)/i.test(l))continue;
+ l=l.replace(/^\d+[.)、）]\s*(?=[a-z])/i,'');
+ if(/^[a-z'’-]+(?:[;；、]\s*[a-z'’-]+)+$/i.test(l)){l.split(/[;；、]/).forEach(w=>push([w]));continue}
+ if(l.includes('\t')){const fields=l.split('\t');if(/^\d+$/.test(fields[0]))fields.shift();push(fields);continue}
  if(l.includes(',')||l.includes('，')){
  let cols=[],part='',quote=false;
+ const ascii=l.includes(',');
  for(let j=0;j<l.length;j++){
  const x=l[j];
  if(x==='"'){if(quote&&l[j+1]==='"'){part+='"';j++}else quote=!quote}
- else if(!quote&&',，'.includes(x)){cols.push(part);part=''}else part+=x;
- }cols.push(part);
- if(cols.every(k=>/^[a-zA-Z'-]+$/.test(k.trim()))&&!/^word$/i.test(cols[0].trim()))cols.forEach(k=>push([k]));
+ else if(!quote&&x===(ascii?',':'，')){cols.push(part);part=''}else part+=x;
+ }if(quote){invalid++;continue}cols.push(part);
+ if(/^\d+$/.test(cols[0]))cols.shift();
+ if(cols.length===1){push(cols);continue}
+ if(cols.every(k=>/^[a-zA-Z'’-]{1,80}$/.test(k.trim()))&&!/^word$/i.test(cols[0].trim()))cols.forEach(k=>push([k]));
  else if(/[\u4e00-\u9fff]/.test(cols[0])){const m=l.match(/^([a-zA-Z '’.-]+?)\s*[:：]?\s*([\u4e00-\u9fff].*)$/);if(m)push(m.slice(1));else invalid++}
  else if(cols.length>2&&/[\u4e00-\u9fff]/.test(cols[2])&&!/[a-zA-Z]/.test(cols[2]))push([cols[0],cols.slice(1).join('，')]);else push(cols);
  }else{

@@ -5,12 +5,7 @@ function filmCard(p){
  const cards=p.tasks.map(t=>t.c).concat(db.cards.filter(c=>c.last===now&&!c.paused&&c.z));
  filmList=EchoWriter.join(EchoWriter.write(cards));filmDemo=!filmList.length;
  if(filmDemo)filmList=EchoWriter.write(EchoWriter.sample);
- const first=filmList[0],count=new Set(filmList.flatMap(f=>f.targets.map(t=>t.w))).size;
- const note=filmDemo?(cards.length?'今天的词义还没有匹配的分镜，先看样片。':'暂无今日词，先看样片。'):'今日 '+cards.length+' 词中有 '+count+' 词入戏'+(first.cues?' · 连播':'');
- return '<button type="button" class="glass filmcard" data-act="film:0"><canvas width="640" height="360" id="filmCover" aria-hidden="true"></canvas><span class="filmCopy"><small>今日动画  /  '+(filmDemo?'样片':stampFilm(first.duration))+'</small><b>'+first.title+'</b><span>'+note+'</span></span><span class="watch">'+ic('play',18)+'<span>播放</span></span></button>';
-}
-function filmPoster(){
- const c=$('filmCover'),f=filmList[0];if(c&&f)EchoArt.draw(c,f.poster,.56,2.24);
+ return btn('film:0',ic('cinema',22)+(filmDemo?'动画样片':'今日动画'),'tool');
 }
 function stopFilm(){
  if(!movie)return;
@@ -18,7 +13,7 @@ function stopFilm(){
 }
 function openFilm(n=0){
  const cc=movie?.cc??0,voice=movie?.voice??!!window.speechSynthesis;
- stopFilm();stopAudio();topbar.classList.add('hidden');
+ if(!movie)originScroll=scrollY;stopFilm();stopAudio();topbar.classList.add('hidden');
  const f=filmList[n];movie={f,n,cc,voice,playing:false,idx:-1,time:0,raf:null,role:false};
  const eps=filmList.map((a,i)=>btn('film:'+i,a.cues?'完整故事':'0'+i+'　'+a.title,i===n?'active':'')).join('');
  const tags=f.targets.map(({w,i})=>btn('jumpFilm:'+i,esc(w),'fTag')).join('');
@@ -30,8 +25,9 @@ function openFilm(n=0){
  '<small id="filmClock"></small><button id="filmVoice" data-act="voiceFilm"></button><button id="filmCC" data-act="ccFilm"></button></div></div></div>'+
  '<div class="roll" '+(filmList.length===1?'hidden':'')+'>'+eps+'</div>'+
  space('<div class="between"><h2>轮到你说</h2>'+btn('roleFilm','看动作，接台词','btn')+'</div><p id="filmPrompt" class="small">任选一个词，回到它出现的那一刻。</p><div class="fTags">'+tags+'</div><div id="fPractice"></div><small>看动画不计入复习进度。'+(filmDemo?'本集使用示例词。':'没入戏的词仍保留在原计划里。')+'</small>','filmPractice glass')+'</section>';
+ let resume=false;$('scrubFilm').onpointerdown=()=>{resume=movie.playing};$('scrubFilm').onkeydown=()=>{resume=movie.playing};
  $('scrubFilm').oninput=e=>seekFilm(+e.target.value,false);
- $('scrubFilm').onchange=e=>seekFilm(+e.target.value,true);
+ $('scrubFilm').onchange=e=>seekFilm(+e.target.value,resume);
  window.scrollTo(0,0);seekFilm(0,true);
 }
 function filmCaption(){
@@ -42,7 +38,7 @@ function filmCaption(){
  $('filmVoice').textContent=m.voice?'有声':'静音';$('filmCC').textContent=['双语','英文','无字幕'][m.cc];
  $('moviePlay').textContent=m.playing?'暂停':m.time>=m.f.duration?'重播':'播放';
  $('filmPrompt').textContent=m.role?(m.question||m.f.question):'任选一个词，回到它出现的那一刻。';
- $('fPractice').innerHTML=m.role?btn('answerFilm','听原句','primary'):!filmDemo&&s.words.length?s.words.map(w=>btn('practiceFilm:'+db.cards.findIndex(c=>c.w.toLowerCase()===w),'换个场景练 '+esc(w),'textbtn')).join(''):'';
+ $('fPractice').innerHTML=m.role?btn('answerFilm',m.voice?'听原句':'看原句','primary'):!filmDemo&&s.words.length?s.words.map(w=>btn('practiceFilm:'+db.cards.findIndex(c=>c.w.toLowerCase()===w),'换个场景练 '+esc(w),'textbtn')).join(''):'';
  document.querySelectorAll('.fTag').forEach((el,j)=>el.classList.toggle('live',!m.role&&s.words.includes(m.f.targets[j].w)));
  document.querySelector('.fTags').hidden=m.role;
 }
@@ -64,7 +60,7 @@ function seekFilm(sec,play=true,role=false){
  const m=movie;cancelAnimationFrame(m.raf);window.speechSynthesis?.cancel();
  m.time=Math.max(0,Math.min(sec,m.f.duration));m.idx=0;
  while(m.idx+1<m.f.shots.length&&m.f.shots[m.idx+1].start<=m.time)m.idx++;
- m.hold=0;m.role=role;m.playing=play;m.tick=performance.now();m.last=0;
+ m.speaking=null;m.hold=0;m.role=role;m.playing=play;m.tick=performance.now();m.last=0;
  filmCaption();filmFrame();
  if(play){filmSpeak();m.raf=requestAnimationFrame(stepFilm)}
 }
@@ -111,7 +107,7 @@ document.addEventListener('click',e=>{
   m.question=cue?.q||m.f.question;
   seekFilm(ss[cue?.i??m.f.cueIndex].start,true,true);break
  }
- case 'answerFilm':m.cc=0;m.voice=!!window.speechSynthesis;seekFilm(cur.start);break;
+ case 'answerFilm':m.cc=0;seekFilm(cur.start);break;
  case 'practiceFilm':stopFilm();launchTalk(1,+x);break;
  }
 });

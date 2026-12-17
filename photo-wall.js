@@ -30,16 +30,13 @@ const PhotoWall=(()=>{
  }).catch(()=>{failed=loaded=true;refresh()});
  function refresh(){
   if($('photoWall'))paint();
-  if($('photoCount'))$('photoCount').textContent=photos.length?photos.length+' 张照片 · '+books.length+' 篇短文':'用今天的词，记住眼前这一刻';
- }
- function homeCard(){
-  return space('<button class="pmBrand" data-act="go:4">'+ic('photo',24)+'<span><b>我的照片墙</b><small id="photoCount">'+(photos.length?photos.length+' 张照片 · '+books.length+' 篇短文':'用今天的词，记住眼前这一刻')+'</small></span></button>'+btn('pmShot',ic('cam',18)+'拍照造句','primary'),'glass pmHome');
+
  }
  function page(){
-  return '<section id="photoWall"><div class="glass pmHero"><div><h2>拍下生活，用英语说出来</h2><p>照片留在本机。首次识别需联网加载约 6 MB。</p></div><div class="pmButtons">'+btn('pmShot',ic('cam',18)+'拍照造句','primary')+btn('pmAlbum',ic('photo',18)+'从相册选')+'</div></div>'+
+  return '<section id="photoWall"><div class="pmButtons">'+btn('pmShot',ic('cam',18)+'拍照造句','primary')+btn('pmAlbum',ic('photo',18)+'从相册选')+'</div>'+
   '<div id="pmStatus" role="status"></div><div class="pmTools"><div class="tabs" id="pmTabs"></div><div id="pmTools"></div></div>'+
-  '<div class="pmFilters"><input type="search" id="pmQuery" aria-label="搜索照片" value="'+esc(text)+'" placeholder="找单词、场景或句子"><select id="pmGroup" aria-label="场景筛选">'+['','餐桌','相伴','学习','自然','出行','日常'].map(s=>'<option value="'+s+'" '+(category===s?'selected':'')+'>'+(s||'所有场景')+'</option>').join('')+'</select></div>'+
-  '<div id="pmGrid"></div><div id="pmFooter"></div><p class="pmTip">照片和短文独立保存在本机，不包括在词库备份中。清除网站数据前，请保留原照片。</p></section>';
+  '<div class="pmFilters"><input type="search" id="pmQuery" aria-label="搜索照片" value="'+esc(text)+'" placeholder="搜索词或句子"><select id="pmGroup" aria-label="场景筛选">'+['','餐桌','相伴','学习','自然','出行','日常'].map(s=>'<option value="'+s+'" '+(category===s?'selected':'')+'>'+(s||'所有场景')+'</option>').join('')+'</select></div>'+
+  '<div id="pmGrid"></div><div id="pmFooter"></div><p class="pmTip">首次识别需联网下载约 6 MB。照片和短文只存在此浏览器，进度备份不含照片，请另存原图。</p></section>';
  }
  function mount(){
   $('pmQuery').oninput=e=>{text=e.target.value;more=24;paint()};
@@ -58,11 +55,13 @@ const PhotoWall=(()=>{
  function related(p,q){return subject(p).group===subject(q).group||!!p.w&&p.w===q.w}
  function paint(){
   if(!$('pmGrid'))return;
+  $('pmTools').classList.toggle('selecting',selecting);
   $('pmStatus').textContent=failed?'本机无法打开照片存储。请使用普通浏览窗口，检查剩余空间。':phase;
+  document.querySelector('.pmFilters').hidden=!photos.length&&!books.length;
   $('pmTabs').innerHTML=btn('pmTab:p','照片 '+photos.length,showBooks?'':'sel')+btn('pmTab:b','短文 '+books.length,showBooks?'sel':'');
   $('pmTools').innerHTML=selecting?btn('pmSelect','取消','chip')+btn('pmCompose','成文 · '+picked.length,'primary'):photos.length>=2?btn('pmSelect','选照片成文','btn'):'';
   const list=(showBooks?books:photos).filter(p=>(!category||(showBooks?p.groups.includes(category):subject(p).group===category))&&[p.en,p.cn,p.title,p.w,p.z,showBooks?'':subject(p).label].join(' ').toLowerCase().includes(text.toLowerCase().trim()));
-  const empty=!loaded?'正在打开照片墙…':category||text?'没有符合条件的内容':showBooks?'选取 2 到 8 张照片，把相关短句写成一篇双语短文。':'拍一张照片试试。这里会保留照片、英文短句和中文意思。';
+  const empty=!loaded?'正在打开照片墙…':category||text?'没有符合条件的内容':showBooks?'选取 2 到 8 张照片，把相关短句写成一篇双语短文。':'拍下眼前的事物，自动配上复习词和中英短句。';
   $('pmGrid').className=list.length?'pmGrid':'pmEmpty glass';
   $('pmGrid').innerHTML=!list.length?ic(showBooks?'book':'photo',30)+'<p>'+empty+'</p>':list.slice(0,more).map(p=>{
    if(showBooks)return '<button class="pmTile glass" data-act="pmRead:'+p.id+'"><span class="pmMontage">'+p.ids.map(getPhoto).filter(Boolean).slice(0,3).map(cut).join('')+'</span><b>'+esc(p.title)+'</b><span class="pmClip">'+esc(p.en)+'</span><small>'+stamp(p.time)+' · '+p.ids.length+' 张照片</small></button>';
@@ -70,7 +69,8 @@ const PhotoWall=(()=>{
    return '<button class="pmTile glass '+(num?'chosen':'')+'" data-act="pmOpen:'+p.id+'"><span class="pmPic">'+cut(p)+(selecting?'<i>'+ (num||'')+'</i>':'')+'<small>'+subject(p).label+'</small></span><b>'+esc(p.w||'生活瞬间')+'</b><span lang="en">'+emphasis(p.en,p.w)+'</span><small>'+esc(p.cn)+'</small></button>';
   }).join('');
   $('pmFooter').innerHTML=list.length>more?btn('pmMore','查看更多','more'):'';
-  if(selecting)$('pmStatus').textContent='按希望的叙述顺序选择 2 到 8 张照片。';
+  if(selecting)$('pmStatus').textContent='按顺序选择 2 到 8 张照片。';
+  const compose=$('pmTools').querySelector('[data-act=pmCompose]');if(compose)compose.disabled=picked.length<2;
  }
  function busyText(s){phase=s;if($('pmStatus'))$('pmStatus').textContent=s}
  function stopVideo(){
@@ -78,7 +78,7 @@ const PhotoWall=(()=>{
  }
  function clearURL(){if(fullURL)URL.revokeObjectURL(fullURL);fullURL=null}
  function close(){stopVideo();clearURL();opened=''}
- function leave(){close();selecting=false;picked=[];latest++}
+ function leave(){close();selecting=false;picked=[];latest++;if(!busy)phase=''}
  function chooser(camera){
   const input=document.createElement('input');input.type='file';input.accept='image/*';
   if(camera)input.setAttribute('capture','environment');else input.multiple=true;
@@ -95,7 +95,7 @@ const PhotoWall=(()=>{
   popup('拍照造句','<video id="pmCamera" autoplay muted playsinline></video><small id="cameraHint">正在打开摄像头…</small>'+btn('pmCapture','拍下这一刻','primary')+btn('pmAlbum','改用本地照片'));
   try{
    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-   if(!modal.open||!$('pmCamera')||token!==cameraRun){s.getTracks().forEach(t=>t.stop());return}
+   if(document.hidden||!modal.open||!$('pmCamera')||token!==cameraRun){s.getTracks().forEach(t=>t.stop());return}
    stream=s;$('pmCamera').srcObject=s;$('cameraHint').textContent='拍下后将在本机生成短句，自动存入照片墙。';
   }catch{if($('cameraHint')){$('cameraHint').textContent='暂时无法访问摄像头，请检查权限或选择本地照片。';$('pmCapture').hidden=true;$('pmCamera').hidden=true}}
  }
@@ -172,8 +172,8 @@ const PhotoWall=(()=>{
   }catch(e){errors.push(e.message)}
   finally{busy=false}
   const message='已保存 '+number+' 张'+(errors.length?'，'+errors.length+' 张失败。'+errors[0]:'')+(low?'。场景不确定时，点开照片即可修正。':'');
-  busyText(message);refresh();
-  if(screen===4&&latest===token&&last&&files.length===1&&!modal.open)showPhoto(last.id);
+  busyText(errors.length||low?message:'');refresh();
+  if(screen===4&&!inPractice()&&latest===token&&last&&files.length===1&&!modal.open)showPhoto(last.id);
   else notify(message);
  }
 
@@ -209,7 +209,7 @@ const PhotoWall=(()=>{
  }
  async function replace(old,p){
   await put('roll',p);
-  const i=photos.indexOf(old);if(i!==-1)photos[i]=p;
+  const i=photos.findIndex(t=>t.id===old.id);if(i!==-1)photos[i]=p;
   refresh();if(modal.open&&opened===old.id)showPhoto(p.id);
  }
  function editPhoto(p){
@@ -227,7 +227,7 @@ const PhotoWall=(()=>{
    shown=term?db.cards.filter(c=>!c.paused&&c.z&&(c.w.includes(term)||c.z.includes(term))).sort((a,b)=>Number(b.w===term)-Number(a.w===term)).slice(0,12):choices.slice(0,20);
    $('pmChoices').innerHTML=shown.map((c,i)=>'<button type="button" class="chip" data-option="'+i+'">'+esc(c.w)+'</button>').join('')||'<small>没有找到匹配的词。</small>';
   }
-  fill(p);renderWords();$('pmFind').oninput=renderWords;
+  fill({...p,w:p.w||'',z:p.z||''});renderWords();$('pmFind').oninput=renderWords;
   $('pmChoices').onclick=e=>{
    const n=e.target.dataset.option;if(n==null)return;
    const choice=shown[+n];
@@ -237,7 +237,7 @@ const PhotoWall=(()=>{
    const en=$('pmEN').value.trim(),cn=$('pmCN').value.trim();
    if(!en||!cn||selected.w&&!matchWord(en,selected.w))return notify('请保留所选英文词，并填写中英两句。');
    const item={id:p.id,k:p.k,thumb:p.thumb,time:p.time,w:selected.w,z:selected.z,en,cn,by:selected.by||'',due:selected.due,reference:selected.reference,custom:selected.en!==en||selected.cn!==cn||selected.custom};
-   if(item.custom)item.reference=false;
+   if(item.custom){item.reference=false;if(!selected.w)item.z=''}
    try{await replace(p,item)}catch{notify('保存失败，请检查存储空间。')}
   };
  }
@@ -336,7 +336,10 @@ const PhotoWall=(()=>{
    case 'pmAnswer':showPhoto(x);speak(p.en);return;
    case 'pmOther':return editPhoto(p);
    case 'pmSpeak':return speak(p.en);
-   case 'pmSelect':selecting=!selecting;showBooks=false;picked=[];break;
+   case 'pmSelect':
+    selecting=!selecting;
+    if(showBooks){category=text='';$('pmGroup').value=$('pmQuery').value=''}
+    showBooks=false;picked=[];break;
    case 'pmRelated':return showStory(story([p,...photos.filter(q=>q!==p&&related(p,q)).slice(0,4)].sort((a,b)=>a.time-b.time).map(t=>t.id)),false);
    case 'pmCompose':if(picked.length<2)return notify('至少选择两张照片。');return showStory(story(picked),false);
    case 'pmRead':return showStory(getBook(x),true);
@@ -353,7 +356,7 @@ const PhotoWall=(()=>{
   if(a.startsWith('pm'))click(a,x).catch(()=>notify('操作未完成，请重试。'));
  });
  window.addEventListener('pagehide',stopVideo);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){stopVideo();if($('pmCamera'))closePop()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('pmCamera'))closePop()});
  function linked(c){
   const items=photos.filter(p=>p.w&&p.w===c.w);
   return items.length?items[c.skill[2].n%items.length]:null;
@@ -362,5 +365,5 @@ const PhotoWall=(()=>{
   const p=linked(c);if(!p)return '';
   return '<div class="pmMemory">'+cut(p)+'<div><b>照片记忆</b><p lang="en">'+emphasis(p.en,p.w)+'</p><p class="small">'+esc(p.cn)+'</p>'+credit(p)+btn('pmSpeak:'+p.id,ic('speaker',15)+'听短句','chip')+'</div></div>';
  }
- return {homeCard,page,mount,close,leave,linked,memory,cut};
+ return {page,mount,close,leave,linked,memory,cut};
 })();
