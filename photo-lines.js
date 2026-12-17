@@ -155,7 +155,8 @@ whisker|I found a cat whisker on my sleeve.|我在袖口发现了一根猫胡须
 pounce|Watch the cat pounce on that toy!|看猫一下子扑向那个玩具！
 lazy|It's a lazy afternoon for the cat.|猫咪正享受着慵懒的午后。
 sleep|Where does this cat sleep at night?|这只猫晚上睡在哪里？`);
-lines('dog',`dog|May I pet your dog?|我能摸摸你的狗吗？
+lines('dog',`hesitate|I hesitate to pet this dog without asking first.|没先问一声，我有点不敢摸这只狗。
+dog|May I pet your dog?|我能摸摸你的狗吗？
 chase|Does your dog like to chase a ball?|你的狗喜欢追球吗？
 walk|Let's take the dog for a walk.|我们去遛狗吧。
 bark|Does your dog bark at strangers?|你的狗见到陌生人会叫吗？`);
@@ -303,6 +304,10 @@ commitment|Training every day takes real commitment.|每天训练需要全心投
 lines('tree flower plant',`plentiful|Does * need plentiful sunlight?|*需要充足的阳光吗？`);
 lines('sky lake mountain sea view',`exquisite|The colors in this photo are exquisite.|这张照片里的色彩真美。`);
 lines('desk clock',`deadline|I glanced at the clock and remembered my deadline.|我看了一眼钟，想起了截止时间。`);
+lines('cat dog rabbit',`hesitate|I always hesitate before I pet an animal I don't know.|摸不熟悉的小动物之前，我总会犹豫。
+available|Is * available for adoption?|*可以领养吗？
+recommend|What food would you recommend for *?|你建议给*吃什么？
+afford|Can we afford to take care of *?|我们负担得起照顾*的费用吗？`);
 lines('cat dog rabbit animal',`distress|Give * some space if it shows signs of distress.|如果*显得不安，就给它留点空间。
 tease|Let's play with * without trying to tease it.|咱们陪*玩吧，别故意逗它。`);
 lines('餐桌',`acceptable|Would * be an acceptable substitute?|换成*可以吗？`);

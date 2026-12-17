@@ -20,7 +20,7 @@ const PhotoWall=(()=>{
   return new Promise((resolve,reject)=>{
    const tx=base.transaction(names,write?'readwrite':'readonly');
    const req=op(name=>tx.objectStore(name));
-   tx.oncomplete=()=>resolve(req?.result);tx.onabort=tx.onerror=()=>reject(tx.error);
+   tx.oncomplete=()=>resolve(req?.result);tx.onabort=tx.onerror=e=>reject(tx.error||e.target.error||Error('storage'));
   });
  }
  const put=(storeName,row)=>store([storeName],t=>t(storeName).put(row,row.id),true);
@@ -164,9 +164,10 @@ const PhotoWall=(()=>{
      const result=identify(await classify(pixels));
      if(result.low)low++;
      const p={id:id(),time:Date.now(),thumb,...result,...choose(result.k)};
-     await store(['images','roll'],t=>{t('images').put(blob,p.id);t('roll').put(p,p.id)},true);
+     const bytes=await blob.arrayBuffer();
+     await store(['images','roll'],t=>{t('images').put(bytes,p.id);t('roll').put(p,p.id)},true);
      photos.unshift(p);number++;last=p;refresh();
-    }catch(e){errors.push(e.name==='QuotaExceededError'?'存储空间不足':e.message?.includes('35 MB')?e.message:'请检查图片格式和存储空间')}
+    }catch(e){errors.push(e?.name==='QuotaExceededError'?'存储空间不足':e?.message?.includes('35 MB')?e.message:'请检查图片格式和存储空间')}
    }
   }catch(e){errors.push(e.message)}
   finally{busy=false}
@@ -203,7 +204,7 @@ const PhotoWall=(()=>{
   };
   try{
    const b=await store(['images'],t=>t('images').get(x));
-   if(b&&opened===x&&$('pmFull')){clearURL();fullURL=URL.createObjectURL(b);$('pmFull').src=fullURL}
+   if(b&&opened===x&&$('pmFull')){clearURL();fullURL=URL.createObjectURL(b instanceof Blob?b:new Blob([b],{type:'image/jpeg'}));$('pmFull').src=fullURL}
   }catch{}
  }
  async function replace(old,p){
@@ -266,7 +267,12 @@ const PhotoWall=(()=>{
   };
   const en=[a],cn=[b],seen=new Set(),credits=[];
   items.forEach((p,i)=>{
-   if(seen.has(p.en))return;seen.add(p.en);
+   if(seen.has(p.en)){
+    const obj=subject(p);
+    en.push('I felt the same way about '+obj.en+'.');cn.push('看到'+obj.zh+'时，我也有同样的感受。');
+    return;
+   }
+   seen.add(p.en);
    if(i&&groups.length>1&&subject(items[i-1]).group!==subject(p).group){
     const obj=subject(p);
     en.push('The next photo brought me back to '+obj.en+'.');cn.push('下一张照片又让我想起了'+obj.zh+'。');
