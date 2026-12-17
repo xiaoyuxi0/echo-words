@@ -40,7 +40,7 @@ async function loadDict(){
  for(const [w,z] of Object.entries({free:'有空的',alarm:'闹钟',relief:'宽慰',reschedule:'重新安排，改期'})){
   if(dict[w]&&!dict[w][0].includes(z))dict[w][0]+='；'+z;
  }
- dictStatus=1;if(!movie&&!running&&!convo&&!modal.open&&!$('search')?.matches(':focus'))render();
+ dictStatus=1;if(screen!==4&&!movie&&!running&&!convo&&!modal.open&&!$('search')?.matches(':focus'))render();
  if($('dic'))$('dic').textContent='已连接内置词典，可自动匹配中文和例句。';
  }catch{dictStatus=-1;if($('dic'))$('dic').textContent='词典载入失败，请使用新版浏览器或自带释义。'}
 }
@@ -58,7 +58,7 @@ function popup(title,content){
  modal.innerHTML=space(space('<h2>'+title+'</h2>'+btn('close',ic('x'),'round close','关闭'),'between')+content);
  if(!modal.open)modal.showModal();modal.scrollTop=0;
 }
-function closePop(){if(typeof stopImport==="function")stopImport();if(modal.contains($('toast')))document.body.append($('toast'));modal.close();modal.innerHTML=''}
+function closePop(){PhotoWall.close();if(typeof stopImport==="function")stopImport();if(modal.contains($('toast')))document.body.append($('toast'));modal.close();modal.innerHTML=''}
 modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePop()}});
 modal.oncancel=e=>{e.preventDefault();closePop()};
 function draw(){
@@ -82,12 +82,12 @@ window.addEventListener('resize',draw);
 const modes=['听发音，回想词义','看单词，主动回想','在生活对话中用词'];
 function render(){
  now=day();
- const nav=['今日','词库','计划','统计'].map((n,i)=>btn('go:'+i,ic(['home','library','calendar','stats'][i],18)+n,screen===i?'sel':'')).join('');
+ const nav=['今日','词库','计划','统计','照片墙'].map((n,i)=>btn('go:'+i,ic(['home','library','calendar','stats','photo'][i],18)+n,screen===i?'sel':'')).join('');
  topbar.innerHTML=space(btn('go:0','<svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M4 18v5M12 11v18M20 4v32M28 10v19M36 17v6"/></svg>Echo','brand','Echo 首页')+space(nav,'nav')+space(btn('import',ic('plus',18)+'导入单词')+btn('settings',ic('settings',21),'round','设置'),'actions'),'bar');
- const title=['今日复习','我的词库','复习计划','学习统计'][screen];
+ const title=['今日复习','我的词库','复习计划','学习统计','照片墙'][screen];
  const heading=space('<h1>'+title+'</h1>'+space(ic('calendar',17)+fmt(now,true),'date'),'between title');
- main.innerHTML=(notice?space(esc(notice),'box'):'')+heading+[home,library,calendar,stats][screen]();
- if(screen===0){draw();filmPoster()}if(screen===1)fillList();
+ main.innerHTML=(notice?space(esc(notice),'box'):'')+heading+[home,library,calendar,stats,PhotoWall.page][screen]();
+ if(screen===0){draw();filmPoster()}if(screen===1)fillList();if(screen===4)PhotoWall.mount();
 }
 function home(){
  const p=plan(db,now),n=p.tasks.length;
@@ -96,7 +96,7 @@ function home(){
  const split=space('<h2>任务分布</h2>'+btn('settings',ic('sliders',17)+'每日 '+db.limit+' 词','chip plain muted'),'between')+space(labels.map((l,i)=>btn('mode:'+i,space(ic(modeIcons[i],22),'disc')+space(l+'<small>'+modes[i]+'</small>','grow')+'<b>'+p.tasks.filter(t=>t.m===i).length+'</b>'+ic('next',16),'mode')).join(''),'modelist');
  const tips=(p.queued?space('<span>今天还有 '+p.queued+' 词顺延，其中 '+p.late+' 词已开始复习。</span>'+btn('go:2','查看安排','textbtn'),'between tip'):'')+(db.cards.some(c=>!c.z)?space('有 '+db.cards.filter(c=>!c.z).length+' 个词需要补充释义。'+btn('missing','去补充','textbtn'),'between tip'):'');
  const list=space(space('<h2>今日词单</h2>'+(db.demo?'<span class="tag">示例词库</span>':''),'flex')+btn('hide',ic(hide?'eye':'hide',17)+(hide?'显示释义':'隐藏释义'),'chip plain muted'),'between paneltop')+(n?p.tasks.slice(0,shown).map(t=>row(t.id,t.m)).join('')+(n>shown?btn('more','显示更多','more'):''):space(total?'今天的复习已经完成。':'导入词表或查看后续安排。','empty'));
- return space(space(hero,'hero glass')+space(split,'modes glass'),'topgrid')+filmCard(p)+talkCard()+tips+space(list,'panel glass')+space('<span>已完成 '+p.done+' / '+total+' 词</span>'+btn('science',ic('info',16)+'复习原理','plain chip muted'),'between tip');
+ return space(space(hero,'hero glass')+space(split,'modes glass'),'topgrid')+PhotoWall.homeCard()+filmCard(p)+talkCard()+tips+space(list,'panel glass')+space('<span>已完成 '+p.done+' / '+total+' 词</span>'+btn('science',ic('info',16)+'复习原理','plain chip muted'),'between tip');
 }
 function row(id,m=-1){
  const c=db.cards[id],{p}=detail(c);
@@ -140,7 +140,7 @@ function speak(text,slow=false){
 }
 function example(c,id,info=detail(c)){
  const {ex,cn,by,h}=info;
- return (ex?space(space('<h3>例句</h3>'+speaker('example:'+id,'朗读例句'),'between')+'<p lang="en">'+esc(ex)+'</p>'+(cn?'<p class="muted">'+esc(cn)+'</p>':'')+(h?'<p>常用搭配 · '+esc(h)+'</p>':'')+(by?'<p class="credit">'+link('https://tatoeba.org/en/sentences/show/'+by.match(/\d+/)?.[0],'Tatoeba')+' '+esc(by)+' '+(!by.includes('(CC0)')?link('https://creativecommons.org/licenses/by/2.0/fr/','CC BY 2.0 FR'):'')+(cn?' · ManyThings.org/anki':'')+'</p>':''),'box'):space('没有匹配到例句。想一件今天发生的事，用这个词说一句英文。','box'));
+ return PhotoWall.memory(c)+(ex?space(space('<h3>例句</h3>'+speaker('example:'+id,'朗读例句'),'between')+'<p lang="en">'+esc(ex)+'</p>'+(cn?'<p class="muted">'+esc(cn)+'</p>':'')+(h?'<p>常用搭配 · '+esc(h)+'</p>':'')+(by?'<p class="credit">'+link('https://tatoeba.org/en/sentences/show/'+by.match(/\d+/)?.[0],'Tatoeba')+' '+esc(by)+' '+(!by.includes('(CC0)')?link('https://creativecommons.org/licenses/by/2.0/fr/','CC BY 2.0 FR'):'')+(cn?' · ManyThings.org/anki':'')+'</p>':''),'box'):space('没有匹配到例句。想一件今天发生的事，用这个词说一句英文。','box'));
 }
 function card(id){
  const c=db.cards[id],{p}=detail(c);
@@ -164,8 +164,8 @@ function question(){
  if(m===0)q='<h2>听到的词是什么意思？</h2>'+btn('playAudio',ic('wave',47),'sound','播放单词')+space(btn('playAudio',ic('speaker',17)+'正常语速','chip')+btn('slow','慢速播放','chip')+(info.ex?btn('listenLine','听整句','chip'):''),'flex center')+'<p class="muted">先说出意思，也可以写下听到的词。</p>';
  if(m===1)q='<p class="muted">先回想中文，再说出一个使用场景。</p><div class="prompt" lang="en">'+esc(c.w)+'</div>';
  if(m===2){
- const blank=info.ex?.replace(new RegExp('(^|[^a-zA-Z])'+c.w.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&')+'(?![a-zA-Z])','gi'),'$1______');
- q='<h2>'+(blank?.includes('______')?'补全这句话':'从意思想起英文')+'</h2>'+(blank?.includes('______')?'<p class="sentence">'+esc(blank)+'</p>':'')+'<p class="break">'+esc(info.cn||c.z)+'</p><p class="muted">回想目标词，再试着用它说一句自己的话。</p>';
+ const photo=PhotoWall.linked(c);const blank=(photo?.en||info.ex)?.replace(new RegExp('(^|[^a-zA-Z])'+c.w.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&')+'(?![a-zA-Z])','gi'),'$1______');
+ q=(photo?'<div class="pmHint">'+PhotoWall.cut(photo)+'</div>':'')+'<h2>'+(blank?.includes('______')?'补全这句话':'从意思想起英文')+'</h2>'+(blank?.includes('______')?'<p class="sentence">'+esc(blank)+'</p>':'')+'<p class="break">'+esc(photo?.cn||info.cn||c.z)+'</p><p class="muted">回想目标词，再试着用它说一句自己的话。</p>';
  }
  main.innerHTML=space(qtop+space(q+'<input id="guess" aria-label="我的回答" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+['可选，输入听到的英文','可选，写下你想到的意思','可选，输入目标词'][m]+'">'+btn('reveal','查看答案','primary w100')+(m===2&&!r.free?btn('talkOne:'+id,ic('mic',16)+'改用双场景对话完成此词','btn'):'')+(m===0?btn('skip','无法播放，暂时跳过','textbtn'):'') ,'glass question center stack')+'<div id="answer"></div>','practice');
  if(m===0){speak(c.w);r.played=true}
@@ -213,7 +213,7 @@ function commit(){
 
 
 function settings(){
- popup('学习设置','<label>每日上限（1–200 词）<input id="limit" type="number" min="1" max="200" inputmode="numeric" value="'+db.limit+'"></label><label>英语口音<select id="accent"><option value="en-US">美式英语</option><option value="en-GB">英式英语</option></select></label><label>发音速度 <span id="rate">'+db.pace+' ×</span><input type="range" id="pace" min=".6" max="1.2" step=".1" value="'+db.pace+'"></label>'+btn('saveSettings','保存设置','primary')+space(btn('export','导出进度','btn grow')+btn('restore','恢复备份','btn grow'),'flex')+'<input id="restoreFile" type="file" accept="application/json,.json" class="hidden"><small>进度保存在此浏览器。换设备前请导出 JSON 备份，再在新设备恢复。朗读使用系统英语语音，部分语音需要联网。</small>'+btn('science',ic('info',16)+'学习原理和资料来源'));
+ popup('学习设置','<label>每日上限（1–200 词）<input id="limit" type="number" min="1" max="200" inputmode="numeric" value="'+db.limit+'"></label><label>英语口音<select id="accent"><option value="en-US">美式英语</option><option value="en-GB">英式英语</option></select></label><label>发音速度 <span id="rate">'+db.pace+' ×</span><input type="range" id="pace" min=".6" max="1.2" step=".1" value="'+db.pace+'"></label>'+btn('saveSettings','保存设置','primary')+'<small>进度备份包含词库和学习记录，照片墙单独保存在此浏览器。</small>'+space(btn('export','导出进度','btn grow')+btn('restore','恢复备份','btn grow'),'flex')+'<input id="restoreFile" type="file" accept="application/json,.json" class="hidden"><small>进度保存在此浏览器。换设备前请导出 JSON 备份，再在新设备恢复。朗读使用系统英语语音，部分语音需要联网。</small>'+btn('science',ic('info',16)+'学习原理和资料来源'));
  $('accent').value=db.accent;$('pace').oninput=e=>$('rate').textContent=e.target.value+' ×';
  $('restoreFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -227,6 +227,7 @@ function science(){
  popup('为什么这样复习？',space('<h3>间隔复习</h3><p>'+link('https://onlinelibrary.wiley.com/doi/10.1111/lang.12479','Kim 与 Webb（2022）')+' 汇总二语学习研究，分散练习有益于记忆，等距和递增间隔的总体差异不显著。没有人人通用的最佳天数。</p><h3>主动提取</h3><p>'+link('https://pubmed.ncbi.nlm.nih.gov/18276894/','Karpicke 与 Roediger（2008）')+' 的词汇实验发现，答对后继续做回忆练习有助于延迟测验表现。因此先回想，再核对和自评。</p><h3>听懂和用出分开练</h3><p>'+link('https://doi.org/10.1080/15434303.2026.2761864','书面与听觉词汇对照研究')+' 表明两种测量有差异。'+link('https://doi.org/10.20806/katejournal.30.0_139','Yanagisawa（2016）')+' 的小样本实验提示，要能提取词形，需要专门练习输出。</p><h3>听完接话，再换个场景</h3><p>'+link('https://doi.org/10.1111/j.1467-9922.2010.00620.x','de Jong 与 Perfetti（2011）')+' 探讨重复口头表达与流利度。'+link('https://doi.org/10.1371/journal.pone.0179004','多语境词汇学习研究')+' 考察了在不同文本中接触新词的作用。开口练把这些思路转化为短对话，时长是建议值，尚未验证能自动迁移到真实交谈。先听、尝试回应，再对照，最后换场景说一次。未独立完成的词次日优先，独立完成后从 3 天开始延长，最长 60 天。只有今日情境任务计入每日计划，其他为自选加练。</p><h3>软件如何安排</h3><p>三项首次到期日依次错开一天。忘记后次日再到期，模糊缩短到上次间隔约 65%（1 至 5 天），熟练从 3 天起，按约 2.2 倍递增，最长 180 天。到期冲突时按逾期程度和遗忘情况选一项。间隔和每日上限是产品设定，未经独立效果验证。</p><h3>词典和语料</h3><p>'+link('https://github.com/skywind3000/ECDICT','ECDICT')+' 节选及修订（'+link('ECDICT-LICENSE.txt','MIT')+'）。英文及双语例句选自 '+link('https://tatoeba.org/en/downloads','Tatoeba')+' 与 '+link('https://www.manythings.org/anki/','ManyThings')+'，作者和许可见例句，挖空仅供练习。来源可能有误或对应其他词义，可在词库编辑。示例词库首条例句为原创。</p>','info'));
 }
 function go(i){
+ PhotoWall.leave();
  stopFilm();
  stopAudio();convo=null;
  window.speechSynthesis?.cancel();running=null;closePop();topbar.classList.remove('hidden');screen=i;shown=30;filter=0;query='';selDay=0;render();window.scrollTo(0,0);

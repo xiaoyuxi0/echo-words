@@ -27,3 +27,12 @@
 - [Tesseract.js 6.0.1](https://github.com/naptha/tesseract.js) 和 [Tesseract.js Core 6.0.0](https://github.com/naptha/tesseract.js-core) 采用 Apache 2.0，见 APACHE-LICENSE.txt 及相应的 LICENSE.txt 文件。英文模型来自 [tesseract.js-data/eng 1.0.0](https://github.com/naptha/tessdata) 的 4.0.0_best_int，基于 [Tesseract 语言数据](https://github.com/tesseract-ocr/tessdata_fast)。
 - [fflate 0.8.2](https://github.com/101arrowz/fflate) 用于本地读取 Office 文档，见 FFLATE-LICENSE.txt。
 
+
+## 照片墙
+
+- 在“照片墙”里拍照或从相册选择照片，每批最多 20 张。手机调用系统拍照入口，电脑使用摄像头，需要 HTTPS 或 localhost 和相机权限。
+- 浏览器在本机用 [MobileNet](https://github.com/tensorflow/tfjs-models/tree/master/mobilenet) 判断常见物品与场景，首次加载约 6 MB。根据照片场景、复习计划和已启用的词卡，使用双语句型或词库例句生成短句。无法保证识别所有照片或覆盖任意词义。没有匹配的词时可修正场景、搜索词库、亲自写句子。
+- 点开照片可朗读、看图回想、换词、修改中英文。有关联的词会在单词详情及情境运用时显示照片。拍照和看图回想不改变复习进度。
+- 自动关联同一类场景或同一个词的照片，也可以按顺序选择 2 到 8 张照片，按场景串成双语练习短文。故事包含虚构情节，可单独保存和朗读。
+- 照片在本机压缩至长边最多 1440 像素，以 JPEG 和缩略图保存在当前浏览器的 IndexedDB。请另存原图。照片和短文不上传、不跨设备同步，也不包含在进度备份里。清理网站数据可能删除这些内容。删除照片后，已保存短文中的文字会保留。
+- TensorFlow.js 和 MobileNet 的来源及改动见 PHOTO-NOTICE.txt 和 APACHE-LICENSE.txt。

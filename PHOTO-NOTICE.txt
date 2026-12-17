@@ -1,0 +1,16 @@
+Echo photo recognition
+
+TensorFlow.js 4.22.0, Copyright Google LLC, Apache License 2.0
+https://github.com/tensorflow/tfjs
+https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js
+The bundled browser runtime is distributed with its embedded license notices.
+
+MobileNet V1 1.0 224, TensorFlow, Apache License 2.0
+https://github.com/tensorflow/tfjs-models/tree/master/mobilenet
+https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_1.0_224/model.json
+Changes for Echo: weights quantized to uint8 and bundled into a single
+binary file. The local model manifest was updated accordingly.
+ImageNet class mapping derived from TensorFlow.js Models, Google LLC,
+https://github.com/tensorflow/tfjs-models/blob/master/mobilenet/src/imagenet_classes.ts
+Changes for Echo: class indices regrouped into everyday situations with
+original bilingual phrases. See APACHE-LICENSE.txt for license terms.

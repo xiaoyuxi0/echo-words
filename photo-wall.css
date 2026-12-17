@@ -1,0 +1,68 @@
+.pmHome,.pmHero,.pmTools,.pmFilters,.pmButtons,.pmBrand,.pmTags,.pmEditPic,.pmMemory,.pmStrip,.pmMontage{display:flex;align-items:center;gap:12px}
+.pmHome,.pmHero,.pmTools{justify-content:space-between}
+.pmHome{margin:20px 0;padding:17px 23px}
+.pmBrand{text-align:left;border-radius:16px;white-space:normal}
+.pmBrand b{font-size:17px}
+.pmBrand small,.pmEditPic small{display:block;color:#626269;font-size:13px;margin-top:3px}
+.pmHero{padding:28px}
+.pmHero h2{font-size:23px;letter-spacing:-.03em}
+.pmHero p,.pmTip,#pmStatus,.pmCN,.pmEmpty,.pmTile>small{color:#626269;line-height:1.55}
+.pmHero p{font-size:14px;margin-top:7px}
+.pmButtons>*{flex:1;min-height:46px}
+.pmTools{margin:22px 0 14px;flex-wrap:wrap;gap:8px}
+.pmTools .primary{font-size:14px;min-height:40px;padding:7px 16px}
+.pmFilters{margin-bottom:20px}
+.pmFilters input{flex:1;min-width:0}
+.pmFilters select{width:auto;max-width:40%}
+.pmTip,#pmStatus:not(:empty){margin-top:16px;font-size:13px}
+.pmEmpty{padding:60px 22px;text-align:center}
+.pmEmpty p{margin:12px auto 0;max-width:260px}
+.pmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pmTile{flex-direction:column;text-align:left;white-space:normal;align-items:stretch;justify-content:flex-start;padding:10px 10px 20px;gap:6px;overflow-wrap:anywhere}
+.pmTile.chosen{box-shadow:0 0 0 2px #171719}
+.pmTile>b,.pmTile>span[lang],.pmTile>small,.pmClip{margin:0 9px}
+.pmTile>b{font-size:20px;letter-spacing:-.02em;margin-top:6px}
+.pmTile>span[lang],.pmClip{font-size:16px;line-height:1.36;font-weight:450}
+.pmTile>small{font-weight:400;font-size:14px}
+.pmPic,.pmMontage{position:relative;aspect-ratio:4/3;display:flex;gap:2px;border-radius:18px;overflow:hidden;background:#ececee}
+.pmPic img,.pmMontage img{flex:1;min-width:0;width:0;height:100%;object-fit:cover}
+.pmPic small,.pmDisplay span{position:absolute;bottom:9px;left:9px;border-radius:20px;padding:4px 10px;font-size:12px;background:#181819a8;backdrop-filter:blur(8px);color:white}
+.pmPic i{position:absolute;right:10px;top:10px;display:grid;place-items:center;background:white;color:black;font-size:14px;border-radius:50%;width:26px;height:26px;font-style:normal}
+.chosen i{background:black;color:white;border:2px solid white}
+.pmClip{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+.pmDisplay,.pmHint{position:relative;background:#eeeef0;border-radius:18px;overflow:hidden}
+.pmDisplay img,.pmHint img,#pmCamera{width:100%;height:clamp(125px,26dvh,285px);object-fit:contain;display:block}
+#pmCamera{height:38dvh;border-radius:18px;background:black}
+#pmCamera[hidden],button[data-act=pmCapture][hidden]{display:none}
+.pmWord{font-size:22px;overflow-wrap:anywhere}
+.pmLine,.pmStory{font-size:21px;font-weight:500;line-height:1.42;overflow-wrap:anywhere}
+.pmLine strong,.pmMemory strong,.pmTile strong{font-weight:720;text-decoration:underline;text-underline-offset:.16em;text-decoration-color:#a2a2a6}
+.pmCN{font-size:16px;overflow-wrap:anywhere}
+.pmTags{gap:6px;flex-wrap:wrap}
+.pmTags button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pmEditPic img,.pmStrip img,.pmMemory img{object-fit:cover;width:76px;height:76px;border-radius:14px}
+.pmStrip{overflow:auto;gap:6px}
+.pmStrip img{width:98px;height:98px;flex:none}
+.pmStory{font-size:18px;line-height:1.6}
+.pmMemory{padding:14px;background:#f1f1f3;text-align:left;border-radius:18px;align-items:flex-start;overflow-wrap:anywhere}
+.pmMemory p{margin:6px 0}
+.pmMemory img{width:25%;height:auto;aspect-ratio:1}
+.pmHint{max-width:340px;margin:0 auto 16px}
+@media(min-width:781px) and (max-width:960px){.nav button{padding:10px 9px}.pmHero .pmButtons>*{padding:10px 14px}}
+@media(max-width:780px){
+ .pmHome{padding:16px;gap:6px}.pmHome .primary{font-size:14px;padding:10px 14px;gap:4px;min-height:44px}
+ .pmBrand{gap:8px}.pmBrand small{font-size:12px}.pmBrand svg{flex:none}
+ .pmHero{display:block;padding:21px}.pmHero .pmButtons{margin-top:16px}
+ .pmHero h2{font-size:20px}.pmHero p{font-size:13px}
+ .pmButtons{gap:8px}.pmButtons>*{font-size:15px;padding:10px 12px;gap:5px}
+ .pmTools .btn{padding:8px;font-size:14px}.pmTools .tabs button{padding:8px 10px}
+ .pmGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .pmTile{padding:6px 6px 14px;gap:5px;border-radius:19px}
+ .pmPic,.pmMontage{border-radius:14px;aspect-ratio:1}
+ .pmTile>b,.pmTile>span[lang],.pmTile>small,.pmClip{margin:0 5px}
+ .pmTile>b{font-size:17px;margin-top:4px}.pmTile>span[lang],.pmClip{font-size:14px}.pmTile>small{font-size:13px}
+ .pmFilters{gap:7px}.pmFilters>*{font-size:16px}
+ .pmPic small{padding:3px 8px;bottom:6px;left:6px}
+}
+@media(max-width:380px){.pmBrand svg{display:none}.pmHome .primary{padding:9px}.pmHero{padding:16px}.pmButtons>*{padding:9px 7px;font-size:14px}.pmFilters>*{padding:10px}.pmGrid{gap:8px}}
+
