@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>接收词表 · Echo 回声</title>
+<script>
+const packet=location.hash.slice(1);
+history.replaceState(null,'',location.pathname);
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18181a;background:#f3f3f6;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(480px,92%);margin:8vh auto;padding:25px;background:white;border:1px solid #fff;border-radius:26px;box-shadow:0 15px 55px #0001}header{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:700}svg{width:32px;height:32px}h1{font-size:26px;line-height:1.35;margin:30px 0 12px}p,small{color:#626267;overflow-wrap:anywhere}#sample{background:#f5f5f7;border-radius:15px;padding:12px 16px;margin:18px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}button,a{display:block;width:100%;padding:14px 8px;text-align:center;font:inherit;font-weight:600;cursor:pointer;color:#18181a;text-decoration:none;border:0;background:none;border-radius:35px}button{background:#171719;color:white}button:disabled{opacity:.55}small{display:block;font-size:12px;margin-top:16px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 18v5M12 11v18M20 4v32M28 10v19M36 17v6"/></svg>Echo</header>
+<h1 id="heading">正在读取词表…</h1><p id="info">请稍候。</p>
+<div id="sample" hidden></div>
+<button type="button" id="merge" hidden>确认导入</button>
+<a href="./" id="home">返回 Echo</a>
+<small>数据保存在当前浏览器。请用 Safari 普通窗口打开，勿用无痕浏览。不同浏览器和主屏幕应用的记录可能分开保存。</small>
+</main>
+<script src="engine.js"></script>
+<script src="fflate.min.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const storeKey='echo.state.1';
+function show(title,msg){
+ el('heading').textContent=title;el('info').textContent=msg;
+ el('sample').hidden=el('merge').hidden=true;
+}
+function bytes(s){
+ if(!s||!/^[A-Za-z0-9_-]+$/.test(s))throw Error();
+ return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+}
+function planImport(raw){
+ let previous,state,result;
+ try{
+  previous=localStorage.getItem(storeKey);
+  state=previous===null?fresh():JSON.parse(previous);
+  if(state.v!==1||!Array.isArray(state.cards)||!state.logs||typeof state.demo!=='boolean')throw Error();
+  result=parseRows(raw,state.demo?[]:state.cards,{});
+ }catch{
+  show('无法读取当前词库','请检查浏览器的储存空间，原有词库未更改。');return;
+ }
+ const {rows,invalid,dup}=result;
+ if(invalid||!rows.every(c=>c.z)||rows.length>5000){show('请检查词表','词表有格式异常或缺少释义，未写入任何内容。');return}
+ if(!rows.length){
+  show('没有需要新增的词','现有词库包含 '+state.cards.length+' 词。已跳过 '+dup+' 条重复词，进度保持不变。');return
+ }
+ show('接收 '+rows.length+' 个单词','跳过重复 '+dup+' 条。'+(state.demo?'首次导入会替换示例词和示例进度。':'保留已有 '+state.cards.length+' 词和学习进度。')+'每天最多复习 '+state.limit+' 词。');
+ el('sample').hidden=false;
+ el('sample').textContent=rows.slice(0,3).map(c=>c.w+'  '+c.z).join('\n');
+ const btn=el('merge');btn.hidden=false;btn.disabled=false;
+ btn.onclick=()=>{
+  btn.disabled=true;
+  try{
+   if(localStorage.getItem(storeKey)!==previous){planImport(raw);return}
+   const next=state.demo?{...state,demo:false,cards:[],logs:{}}:{...state,cards:state.cards.slice()};
+   const start=next.cards.length,today=day();
+   next.cards.push(...rows.map(({w,z,ex,cn},i)=>make(w,z,ex,cn,start+i,today)));
+   const saved=JSON.stringify(next);
+   localStorage.setItem(storeKey,saved);
+   if(localStorage.getItem(storeKey)!==saved)throw Error();
+   show('已导入 '+rows.length+' 词','现在的词库共有 '+next.cards.length+' 词。今天还可复习 '+plan(next,today).tasks.length+' 词。');
+   el('home').textContent='进入 Echo 开始复习';
+  }catch{show('未能确认保存','请检查浏览器的储存空间和词库数量，再重新扫码。')}
+ };
+}
+async function receive(){
+ try{
+  if(packet.length>2000000)throw Error();
+  const [version,secret,payload,more]=packet.split('.');
+  if(version!=='v1'||more!==undefined)throw Error();
+  const data=bytes(payload),key=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt']);
+  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+  const zipped=new Uint8Array(decoded);
+  if(zipped.length<18||new DataView(decoded).getUint32(zipped.length-4,true)>2000000)throw Error();
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(fflate.gunzipSync(zipped));
+  planImport(raw);
+ }catch{show('未收到完整的词表','请用系统相机重新扫码，在 Safari 打开。也可返回 Echo，通过「导入单词」选择 CSV 文件。')}
+}
+receive();
+</script>
+</body>
+</html>
